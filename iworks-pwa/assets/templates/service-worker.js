@@ -1,5 +1,5 @@
 /**
- * PWA — easy way to Progressive Web App - 1.9.0
+ * PWA — easy way to Progressive Web App - 1.9.1
  */
 
 /**

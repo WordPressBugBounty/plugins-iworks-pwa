@@ -1,4 +1,4 @@
-/*! PWA — easy way to Progressive Web App - v1.9.0
+/*! PWA — easy way to Progressive Web App - v1.9.1
  * https://github.com/iworks/iworks-pwa
  * Copyright (c) 2026
  * Licensed GPL-3.0

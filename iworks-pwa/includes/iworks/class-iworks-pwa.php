@@ -49,7 +49,7 @@ abstract class iWorks_PWA {
 	 *
 	 * @since 1.6.2
 	 */
-	protected $version = '1.9.0';
+	protected $version = '1.9.1';
 
 	/**
 	 * Root directory
@@ -305,7 +305,7 @@ abstract class iWorks_PWA {
 			$value = apply_filters(
 				'iworks_pwa_configuration',
 				array(
-					'plugin'           => 'PWA — easy way to Progressive Web App - 1.9.0',
+					'plugin'           => 'PWA — easy way to Progressive Web App - 1.9.1',
 					'id'               => $this->get_configuration_app_id(),
 					'name'             => $this->get_configuration_name(),
 					'short_name'       => $this->get_configuration_short_name(),
@@ -704,7 +704,7 @@ abstract class iWorks_PWA {
 			 * @since 1.9.0
 			 */
 			if ( preg_match( '/woocommerce\.php$/', $plugin ) ) {
-				include_once $root . '/integrations/class-iworks-pwa-integrations-woocommerce.php';
+				include_once $root . '/class-iworks-pwa-integrations-woocommerce.php';
 				new iWorks_PWA_Integrations_WooCommerce( $this->options );
 			}
 		}
@@ -928,7 +928,7 @@ abstract class iWorks_PWA {
 		$cache_name = apply_filters(
 			'iworks_pwa_cache_name',
 			sprintf(
-				'%s/%s/%d/1.9.0',
+				'%s/%s/%d/1.9.1',
 				$this->settings_cache_option_name,
 				$name,
 				$this->options->get_option( 'cache_version' )

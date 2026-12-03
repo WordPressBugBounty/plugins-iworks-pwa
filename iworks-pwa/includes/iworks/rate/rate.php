@@ -3,7 +3,7 @@
 Class Name: iWorks Rate
 Class URI: https://github.com/iworks/iworks-rate
 Description: Dashboard Notification module.
-Version: 1.9.0
+Version: 1.9.1
 Author: Marcin Pietrzak
 Author URI: http://iworks.pl/
 License: GPLv3 or later
@@ -29,7 +29,7 @@ defined( 'ABSPATH' ) || exit; // Exit if accessed directly
 /**
  * iWorks_Rate - Dashboard Notification module.
  *
- * @version 2.3.2
+ * @version 2.3.3
  * @author  iworks (Marcin Pietrzak)
  *
  */
@@ -42,7 +42,7 @@ if ( ! class_exists( 'iworks_rate' ) ) {
 		 * @since 1.0.1
 		 * @var   string
 		 */
-		private $version = '2.3.2';
+		private $version = '2.3.3';
 
 		/**
 		 * $wpdb->options field name.
@@ -311,30 +311,29 @@ if ( ! class_exists( 'iworks_rate' ) ) {
 		 */
 		public function ajax_button() {
 			/**
-			 * Chekc nonce
+			 * Check capability.
+			 *
+			 * Notices are displayed to admins only, so only users
+			 * who can manage options should be able to interact
+			 * with this endpoint.
+			 *
+			 * @since 2.3.3
+			 */
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error( null, 403 );
+			}
+			/**
+			 * Check nonce
 			 *
 			 * @since 2.1.4
 			 */
-			if ( ! check_ajax_referer( 'iworks-rate' ) ) {
+			if ( ! check_ajax_referer( 'iworks-rate', '_wpnonce', false ) ) {
 				wp_send_json_error();
 			}
-			/**
-			 * get plugin ID
-			 */
-			$nonce_value = sanitize_text_field( wp_unslash( filter_input( INPUT_POST, '_wpnonce', FILTER_DEFAULT ) ) );
-			if ( ! wp_verify_nonce( $nonce_value, 'iworks-rate' ) ) {
-				wp_send_json_error();
-			}
-			$plugin_id = sanitize_text_field( filter_input( INPUT_POST, 'plugin_id', FILTER_DEFAULT ) );
+			$plugin_id = sanitize_text_field( wp_unslash( filter_input( INPUT_POST, 'plugin_id', FILTER_DEFAULT ) ) );
 			if ( empty( $plugin_id ) ) {
 				wp_send_json_error();
 			}
-			/**
-			 * sanitize plugin_id
-			 *
-			 * @since 2.1.3
-			 */
-			$plugin_id = sanitize_text_field( $plugin_id );
 			if ( ! isset( $this->plugins[ $plugin_id ] ) ) {
 				wp_send_json_error();
 			}
@@ -345,7 +344,7 @@ if ( ! class_exists( 'iworks_rate' ) ) {
 			 */
 			$value = '';
 			if ( isset( $_POST['button'] ) ) {
-				$value = sanitize_text_field( filter_input( INPUT_POST, 'button', FILTER_DEFAULT ) );
+				$value = sanitize_text_field( wp_unslash( $_POST['button'] ) );
 			}
 			switch ( $value ) {
 				case '':
@@ -568,7 +567,18 @@ if ( ! class_exists( 'iworks_rate' ) ) {
 					continue;
 				}
 				$anniversary = intval( $item['last_anniversary_days'] / 365 );
-				if ( $anniversary < $item['last_anniversary'] ) {
+				/**
+				 * Show the anniversary notice only when a full year boundary
+				 * has been crossed and it was not already shown/dismissed.
+				 *
+				 * Without the "$anniversary < 1" check a brand-new install
+				 * (day 0: anniversary = 0, last_anniversary = 0) would
+				 * immediately qualify and the notice would be shown
+				 * right after activation.
+				 *
+				 * @since 2.3.3
+				 */
+				if ( $anniversary < 1 || $anniversary <= intval( $item['last_anniversary'] ) ) {
 					continue;
 				}
 				$choosen[] = $plugin_id;
